@@ -53,11 +53,19 @@ def read_file(name, data):
 
 # ---- load built-in documents ----
 
+
 def load_folder(folder="knowledge_base"):
     docs = []
 
-    for path in sorted(Path(folder).glob("*")):
-        docs += read_file(path.name, path.read_bytes())
+    folder_path = Path(folder)
+
+    # Resolve the folder relative to this Python file
+    if not folder_path.is_absolute():
+        folder_path = Path(__file__).resolve().parent / folder_path
+
+    for path in sorted(folder_path.glob("*")):
+        if path.is_file():
+            docs += read_file(path.name, path.read_bytes())
 
     return docs
 
